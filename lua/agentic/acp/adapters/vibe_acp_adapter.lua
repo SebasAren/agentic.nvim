@@ -22,7 +22,22 @@ end
 --- @param session_id string
 --- @param update agentic.acp.ToolCallMessage
 function VibeACPAdapter:__handle_tool_call(session_id, update)
-    if not update.rawInput or vim.tbl_isempty(update.rawInput) then
+    -- Vibe ACP can send rawInput as string (JSON) or table
+    if not update.rawInput then
+        return
+    end
+
+    -- Check if empty - handle both string and table cases
+    local is_empty = false
+    if type(update.rawInput) == "string" then
+        -- Check for empty string or empty JSON object (with optional whitespace)
+        local trimmed = update.rawInput:match("^%s*(.-)%s*$")
+        is_empty = trimmed == "" or trimmed == "{}"
+    else
+        is_empty = vim.tbl_isempty(update.rawInput)
+    end
+
+    if is_empty then
         return
     end
 
@@ -37,34 +52,95 @@ function VibeACPAdapter:__handle_tool_call(session_id, update)
     }
 
     if kind == "read" or kind == "edit" then
-        local file_path = update.rawInput.file_path
+        -- Vibe ACP sends rawInput as a JSON string, need to parse it
+        local raw_input = update.rawInput
+
+        -- If rawInput is a string (JSON), parse it
+        if type(raw_input) == "string" then
+            local success, parsed = pcall(vim.json.decode, raw_input)
+            if success then
+                raw_input = parsed
+            else
+                Logger.debug("Failed to parse rawInput JSON", {
+                    raw_input = raw_input,
+                    error = parsed,
+                })
+                raw_input = {}
+            end
+        end
+
+        -- Ensure raw_input is a table
+        if type(raw_input) ~= "table" then
+            raw_input = {}
+        end
+
+        local file_path = raw_input.path or raw_input.file_path
         if file_path and file_path ~= "" then
+            -- Handle file:// URIs by extracting the path
+            if file_path:match("^file://") then
+                file_path = file_path:gsub("^file://", "")
+            end
+
+            -- Convert to absolute path
+            file_path = FileSystem.to_absolute_path(file_path)
             message.argument = FileSystem.to_smart_path(file_path)
         else
             message.argument = update.title or ""
         end
 
         if kind == "edit" then
-            local new_string = update.rawInput.new_string or ""
-            local old_string = update.rawInput.old_string or ""
+            local new_string = raw_input.new_string or ""
+            local old_string = raw_input.old_string or ""
 
             message.diff = {
                 new = vim.split(new_string, "\n"),
                 old = vim.split(old_string, "\n"),
-                all = update.rawInput.replace_all or false,
+                all = raw_input.replace_all or false,
             }
         end
     elseif kind == "fetch" then
-        if update.rawInput.query then
+        local raw_input = update.rawInput
+
+        -- If rawInput is a string (JSON), parse it
+        if type(raw_input) == "string" then
+            local success, parsed = pcall(vim.json.decode, raw_input)
+            if success then
+                raw_input = parsed
+            else
+                Logger.debug("Failed to parse rawInput JSON", {
+                    raw_input = raw_input,
+                    error = parsed,
+                })
+                raw_input = {}
+            end
+        end
+
+        if raw_input.query then
             message.kind = "WebSearch"
-            message.argument = update.rawInput.query
-        elseif update.rawInput.url then
-            message.argument = update.rawInput.url
+            message.argument = raw_input.query
+        elseif raw_input.url then
+            message.argument = raw_input.url
         else
             message.argument = "unknown fetch"
         end
     else
-        local command = update.rawInput.command
+        local raw_input = update.rawInput
+
+        -- If rawInput is a string (JSON), parse it
+        if type(raw_input) == "string" then
+            local success, parsed = pcall(vim.json.decode, raw_input)
+            if success then
+                raw_input = parsed
+            else
+                Logger.debug("Failed to parse rawInput JSON", {
+                    raw_input = raw_input,
+                    error = parsed,
+                })
+                raw_input = {}
+            end
+        end
+
+        local command = raw_input.command
         if type(command) == "table" then
             command = table.concat(command, " ")
         end
