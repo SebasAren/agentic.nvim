@@ -66,6 +66,9 @@ function AgentInstance.get_instance(provider_name, on_ready)
         local AuggieACPAdapter =
             require("agentic.acp.adapters.auggie_acp_adapter")
         client = AuggieACPAdapter:new(config, on_ready)
+    elseif provider_name == "vibe-acp" then
+        local VibeACPAdapter = require("agentic.acp.adapters.vibe_acp_adapter")
+        client = VibeACPAdapter:new(config, on_ready)
     else
         error("Unsupported ACP provider: " .. provider_name)
     end

@@ -134,6 +134,7 @@ tools like `nvm`, `fnm`, etc...
 | [opencode][opencode]               | `pnpm add -g opencode-ai`<br/> **OR** `npm i -g opencode-ai`<br/> **OR** `brew install opencode`<br/> **OR** `curl -fsSL https://opencode.ai/install \| bash` |
 | [cursor-agent][cursor-agent]       | `pnpm add -g @blowmage/cursor-agent-acp`<br/> **OR** `npm i -g @blowmage/cursor-agent-acp`                                                                    |
 | [auggie][auggie]                   | `pnpm add -g @augmentcode/auggie`<br/> **OR** `npm i -g @augmentcode/auggie`<br/> **OR** See [Auggie docs][auggie-docs]                                       |
+| [vibe][vibe]                       | `curl -LsSf https://mistral.ai/vibe/install.sh \| bash`<br/> **OR** `uv tool install mistral-vibe`                                                               |
 
 > [!WARNING]  
 > These install commands are here for convenience, please always refer to the
@@ -155,7 +156,7 @@ tools like `nvm`, `fnm`, etc...
   "carlos-algms/agentic.nvim",
 
   opts = {
-    -- Available by default: "claude-acp" | "gemini-acp" | "codex-acp" | "opencode-acp" | "cursor-acp" | "auggie-acp"
+    -- Available by default: "claude-acp" | "gemini-acp" | "codex-acp" | "opencode-acp" | "cursor-acp" | "auggie-acp" | "vibe-acp"
     provider = "claude-acp", -- setting the name here is all you need to get started
   },
 
@@ -886,6 +887,7 @@ the the acknowledgments 😊.
 [cursor-agent]: https://github.com/blowmage/cursor-agent-acp-npm
 [auggie]: https://www.npmjs.com/package/@augmentcode/auggie
 [auggie-docs]: https://docs.augmentcode.com/cli/setup-auggie
+[vibe]: https://mistral.ai/vibe
 [preview-diff-side-by-side-image]:
   https://github.com/user-attachments/assets/aef778af-815c-412b-a514-e3dec4280b6d
 [preview-diff-inline-image]:
