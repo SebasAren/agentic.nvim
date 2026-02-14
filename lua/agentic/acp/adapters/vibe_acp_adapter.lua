@@ -92,6 +92,27 @@ function VibeACPAdapter:__handle_tool_call(session_id, update)
             local new_string = raw_input.new_string or ""
             local old_string = raw_input.old_string or ""
 
+            -- Handle Vibe ACP's git-style diff format in content field
+            if new_string == "" and old_string == "" and raw_input.content then
+                -- Vibe ACP sends git-style diff: <<<<<<< SEARCH ... ======= ... >>>>>>>> REPLACE
+                local content = raw_input.content
+                local search_start, search_end, old_content, new_content =
+                    content:find(
+                        "<<<<<<< SEARCH\n(.-)\n=======\n(.-)\n>>>>>>> REPLACE"
+                    )
+
+                if search_start and old_content and new_content then
+                    old_string = old_content
+                    new_string = new_content
+                end
+            end
+
+            -- Ensure we have valid diff content
+            if new_string == "" and old_string == "" then
+                new_string = raw_input.content or raw_input.new_string or ""
+                old_string = ""
+            end
+
             message.diff = {
                 new = vim.split(new_string, "\n"),
                 old = vim.split(old_string, "\n"),
